@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import MemberActions from "@/components/MemberActions";
 import { requireSession } from "@/lib/auth";
@@ -43,6 +44,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
           </div>
         ))}
       </dl>
+      <Link href={`/dashboard/members/${id}/payments`} className="btn mt-4 inline-block">
+        Check payment details
+      </Link>
       {role === "admin" && <MemberActions member={member} />}
     </>
   );
