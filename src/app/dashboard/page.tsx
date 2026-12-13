@@ -1,17 +1,20 @@
+import { redirect } from "next/navigation";
+import ManagersManager from "@/components/ManagersManager";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-export default async function Overview() {
-  const { gymId } = await requireSession();
-  const { rows } = await db.query(
-    "SELECT COUNT(*) AS total FROM members WHERE gym_id=$1 AND status='active'",
-    [gymId]
-  );
+export default async function ManagersPage() {
+  const session = await requireSession();
+  if (session.role !== "admin") redirect("/dashboard");
 
-  return (
-    <>
-      <h1 className="mb-4 text-2xl font-bold">Overview</h1>
-      <p>Active members: <strong>{rows[0].total}</strong></p>
-    </>
+  const managers = await db.query(
+    "SELECT id, name, username FROM managers WHERE gym_id=$1 AND deleted_at IS NULL ORDER BY name",
+    [session.gymId]
   );
+  const logs = await db.query(
+    `SELECT id, actor_name, action, to_char(created_at, 'DD Mon YYYY, HH12:MI AM') AS time
+     FROM activity_logs WHERE gym_id=$1 ORDER BY id DESC LIMIT 200`,
+    [session.gymId]
+  );
+  return <ManagersManager managers={managers.rows} logs={logs.rows} />;
 }
