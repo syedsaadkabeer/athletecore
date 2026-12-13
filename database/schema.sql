@@ -1,29 +1,73 @@
-CREATE TABLE users (
+CREATE TABLE gyms (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-  role VARCHAR(10) NOT NULL CHECK (role IN ('admin', 'manager')),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  password_hash TEXT NOT NULL
 );
+
+CREATE TABLE managers (
+  id SERIAL PRIMARY KEY,
+  gym_id INT NOT NULL REFERENCES gyms(id),
+  name VARCHAR(100) NOT NULL,
+  username VARCHAR(50) NOT NULL,
+  password_hash TEXT NOT NULL,
+  deleted_at TIMESTAMPTZ,
+  UNIQUE (id, gym_id)
+);
+CREATE UNIQUE INDEX active_manager_username
+  ON managers (gym_id, username) WHERE deleted_at IS NULL;
 
 CREATE TABLE members (
   id SERIAL PRIMARY KEY,
+  gym_id INT NOT NULL REFERENCES gyms(id),
+  member_no INT NOT NULL,
   full_name VARCHAR(100) NOT NULL,
-  phone VARCHAR(20) NOT NULL UNIQUE,
-  email VARCHAR(150),
+  phone VARCHAR(20) NOT NULL,
   address TEXT,
+  nic_encrypted TEXT,
+  date_of_birth DATE,
+  fingerprint_encrypted TEXT,
   monthly_fee NUMERIC(10,2) NOT NULL CHECK (monthly_fee >= 0),
-  status VARCHAR(10) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
-  joined_on DATE NOT NULL DEFAULT CURRENT_DATE
+  status VARCHAR(10) NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  joined_on DATE NOT NULL DEFAULT CURRENT_DATE,
+  UNIQUE (id, gym_id),
+  UNIQUE (gym_id, member_no),
+  UNIQUE (gym_id, phone)
+);
+
+CREATE TABLE attendance (
+  gym_id INT NOT NULL,
+  member_id INT NOT NULL,
+  day DATE NOT NULL,
+  scanned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (member_id, day),
+  FOREIGN KEY (member_id, gym_id) REFERENCES members(id, gym_id) ON DELETE CASCADE
+);
+
+CREATE TABLE closed_days (
+  gym_id INT NOT NULL REFERENCES gyms(id),
+  day DATE NOT NULL,
+  PRIMARY KEY (gym_id, day)
 );
 
 CREATE TABLE payments (
   id SERIAL PRIMARY KEY,
-  member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
+  gym_id INT NOT NULL,
+  member_id INT NOT NULL,
+  billing_month DATE NOT NULL CHECK (EXTRACT(DAY FROM billing_month) = 1),
   amount NUMERIC(10,2) NOT NULL CHECK (amount > 0),
-  billing_month DATE NOT NULL,
   paid_on DATE NOT NULL DEFAULT CURRENT_DATE,
-  recorded_by INTEGER REFERENCES users(id),
-  UNIQUE (member_id, billing_month)
+  proof_file TEXT,
+  manager_id INT,
+  UNIQUE (member_id, billing_month),
+  FOREIGN KEY (member_id, gym_id) REFERENCES members(id, gym_id),
+  FOREIGN KEY (manager_id, gym_id) REFERENCES managers(id, gym_id)
+);
+
+CREATE TABLE activity_logs (
+  id SERIAL PRIMARY KEY,
+  gym_id INT NOT NULL REFERENCES gyms(id),
+  actor_name VARCHAR(100) NOT NULL,
+  action TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

@@ -1,12 +1,14 @@
 "use client";
-import { useRouter } from "next/navigation";
 
 export default function LogoutButton() {
-  const router = useRouter();
-  async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+  async function logout(all: boolean) {
+    await fetch(`/api/auth/logout${all ? "?all" : ""}`, { method: "POST" });
+    window.location.assign(all ? "/login" : "/role");
   }
-  return <button onClick={logout} className="underline">Sign out</button>;
+  return (
+    <span className="space-x-4">
+      <button onClick={() => logout(false)} className="underline">Switch user</button>
+      <button onClick={() => logout(true)} className="underline">Sign out of gym</button>
+    </span>
+  );
 }
