@@ -47,6 +47,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <Link href={`/dashboard/members/${id}/payments`} className="btn mt-4 inline-block">
         Check payment details
       </Link>
+      <Link href={`/dashboard/members/${id}/attendance`} className="btn mt-4 ml-3 inline-block">
+  View attendance
+</Link>
       {role === "admin" && <MemberActions member={member} />}
     </>
   );
