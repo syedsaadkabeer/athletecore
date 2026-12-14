@@ -12,6 +12,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <Link href="/dashboard">Overview</Link>
         <Link href="/dashboard/members">Members</Link>
         {session.role === "admin" && <Link href="/dashboard/managers">Managers</Link>}
+        {session.role === "admin" && <Link href="/dashboard/analytics">Analytics</Link>}
         <span className="ml-auto">{session.name} ({session.role})</span>
         <LogoutButton />
       </header>
