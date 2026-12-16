@@ -5,7 +5,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { reset } = await searchParams;
   return (
     <main className="mx-auto max-w-sm px-4">
-      <h1 className="mb-6 text-3xl font-black">AthleteCore</h1>
+      <h1 className="mb-1 text-3xl font-black">Sign in</h1>
+      <p className="mb-6 text-[#77798f]">Use the email you registered your gym with.</p>
       {reset && <p className="mb-4 text-green-700">Password updated. Sign in with your new password.</p>}
       <AuthForm url="/api/auth/login" button="Sign in" fields={[
         { name: "email", label: "Gym email", type: "email" },

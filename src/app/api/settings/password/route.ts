@@ -1,31 +1,34 @@
-import bcrypt from "bcryptjs";
-import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { appUrl, sendEmail } from "@/lib/email";
 import { logActivity } from "@/lib/log";
-import { clearAttempts, tooManyAttempts } from "@/lib/ratelimit";
+import { tooManyAttempts } from "@/lib/ratelimit";
+import { createToken } from "@/lib/tokens";
 
-const schema = z.object({ current: z.string().min(1), next: z.string().min(8).max(72) });
+const mask = (email: string) => {
+  const [name, domain] = email.split("@");
+  return `${name[0]}***@${domain}`;
+};
 
-export async function PUT(request: Request) {
+export async function POST() {
   const session = await getSession();
   if (session?.role !== "admin") return Response.json({ error: "Admins only" }, { status: 403 });
 
-  const key = `password:${session.gymId}`;
-  if (tooManyAttempts(key)) {
-    return Response.json({ error: "Too many attempts. Try again in 15 minutes" }, { status: 429 });
+  if (tooManyAttempts(`pwlink:${session.gymId}`, 3)) {
+    return Response.json({ error: "Too many requests. Try again in 15 minutes" }, { status: 429 });
   }
 
-  const body = schema.safeParse(await request.json().catch(() => null));
-  if (!body.success) return Response.json({ error: "New password must be 8+ characters" }, { status: 400 });
+  const { rows } = await db.query("SELECT email FROM gyms WHERE id=$1", [session.gymId]);
+  const email: string = rows[0].email;
+  const token = await createToken(session.gymId, "reset", 1);
 
-  const { rows } = await db.query("SELECT password_hash FROM gyms WHERE id=$1", [session.gymId]);
-  if (!(await bcrypt.compare(body.data.current, rows[0].password_hash))) {
-    return Response.json({ error: "Current password is wrong" }, { status: 401 });
-  }
+  const sent = await sendEmail(
+    email,
+    "Change your AthleteCore password",
+    `Someone asked to change the password for your gym account.\n\nChoose a new password:\n${appUrl()}/reset?token=${token}\n\nThis link works once, for 1 hour. If you didn't ask for it, ignore this email and your password stays the same.`
+  );
+  if (!sent) return Response.json({ error: "Couldn't send the email. Try again shortly" }, { status: 502 });
 
-  clearAttempts(key);
-  await db.query("UPDATE gyms SET password_hash=$1 WHERE id=$2", [await bcrypt.hash(body.data.next, 12), session.gymId]);
-  await logActivity(session, "Changed the account password");
-  return Response.json({ ok: true });
+  await logActivity(session, "Requested a password change link");
+  return Response.json({ email: mask(email) });
 }
