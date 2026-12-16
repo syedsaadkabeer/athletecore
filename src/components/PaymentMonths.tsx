@@ -2,12 +2,53 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-type Month = { month: string; label: string; id: number | null; amount: string | null; has_proof: boolean };
+type Month = {
+  month: string; label: string; id: number | null; amount: string | null;
+  has_proof: boolean; services_text: string | null;
+};
+type Service = { id: number; name: string; price: string };
 
 const accept = "image/jpeg,image/png,application/pdf";
 
-export default function PaymentMonths({ memberId, fee, months, isAdmin }: {
-  memberId: number; fee: string; months: Month[]; isAdmin: boolean;
+function UnpaidForm({ month, fee, services, selected, onSubmit }: {
+  month: string; fee: string; services: Service[]; selected: number[];
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+}) {
+  const [chosen, setChosen] = useState<number[]>(selected.filter((id) => services.some((s) => s.id === id)));
+  const total = services.length
+    ? services.filter((s) => chosen.includes(s.id)).reduce((sum, s) => sum + Number(s.price), 0)
+    : Number(fee);
+
+  function toggle(id: number) {
+    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="w-full space-y-2">
+      <input type="hidden" name="month" value={month} />
+      {chosen.map((id) => <input key={id} type="hidden" name="service_id" value={id} />)}
+      {services.length > 0 && (
+        <div className="space-y-1">
+          {services.map((s) => (
+            <label key={s.id} className="flex items-center gap-3 font-normal">
+              <input type="checkbox" checked={chosen.includes(s.id)} onChange={() => toggle(s.id)} />
+              <span className="mr-auto">{s.name}</span>
+              <span>Rs {s.price}</span>
+            </label>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <strong>Total: Rs {total}</strong>
+        <input type="file" name="proof" accept={accept} aria-label="Proof (optional)" />
+        <button className="btn" disabled={services.length > 0 && !chosen.length}>Mark paid</button>
+      </div>
+    </form>
+  );
+}
+
+export default function PaymentMonths({ memberId, fee, services, selected, months, isAdmin }: {
+  memberId: number; fee: string; services: Service[]; selected: number[]; months: Month[]; isAdmin: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -35,6 +76,7 @@ export default function PaymentMonths({ memberId, fee, months, isAdmin }: {
             {m.id ? (
               <>
                 <span className="badge badge-paid">Paid · Rs {m.amount}</span>
+                {m.services_text && <span className="text-sm text-[#77798f]">{m.services_text}</span>}
                 {m.has_proof && <a className="underline" href={`/api/payments/${m.id}/proof`} target="_blank">View proof</a>}
                 {isAdmin && (
                   <>
@@ -53,12 +95,7 @@ export default function PaymentMonths({ memberId, fee, months, isAdmin }: {
             ) : (
               <>
                 <span className="badge badge-unpaid">Unpaid</span>
-                <form onSubmit={(e) => submit(e, "POST")} className="flex flex-wrap items-center gap-2">
-                  <input type="hidden" name="month" value={m.month} />
-                  <span className="font-semibold">Rs {fee}</span>
-                  <input type="file" name="proof" accept={accept} aria-label="Proof (optional)" />
-                  <button className="btn">Mark paid</button>
-                </form>
+                <UnpaidForm month={m.month} fee={fee} services={services} selected={selected} onSubmit={(e) => submit(e, "POST")} />
               </>
             )}
           </li>

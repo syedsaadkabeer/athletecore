@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { logActivity } from "@/lib/log";
+import { checkServices, saveServices } from "@/lib/memberServices";
 import { removeProof, saveProof } from "@/lib/proof";
 
 type Context = { params: Promise<{ id: string }> };
@@ -26,10 +27,6 @@ export async function POST(request: Request, { params }: Context) {
   const month = String(form.get("month"));
   if (!Number.isInteger(id) || !validMonth(month)) return fail("Check the payment details", 400);
 
-  const gym = await db.query("SELECT monthly_fee FROM gyms WHERE id=$1", [session.gymId]);
-  const fee = Number(gym.rows[0].monthly_fee);
-  if (!(fee > 0)) return fail("Ask the admin to set the monthly fee in Settings first", 409);
-
   const member = await db.query(
     `SELECT full_name FROM members WHERE id=$1 AND gym_id=$2
      AND $3::date BETWEEN date_trunc('month', joined_on) AND CURRENT_DATE`,
@@ -44,17 +41,58 @@ export async function POST(request: Request, { params }: Context) {
     if (!proof) return fail(badFile, 400);
   }
 
+  const wanted = form.getAll("service_id").map(Number).filter(Number.isInteger);
+  const client = await db.connect();
   try {
-    await db.query(
+    await client.query("BEGIN");
+
+    const svc = await checkServices(client, session.gymId, wanted);
+    if (!svc.ok) {
+      await client.query("ROLLBACK");
+      await removeProof(proof);
+      return fail(svc.error, 400);
+    }
+
+    let amount: number;
+    if (svc.ids.length) {
+      const { rows } = await client.query(
+        "SELECT COALESCE(SUM(price),0) AS total FROM services WHERE gym_id=$1 AND id = ANY($2::int[])",
+        [session.gymId, svc.ids]
+      );
+      amount = Number(rows[0].total);
+    } else {
+      const { rows } = await client.query("SELECT monthly_fee FROM gyms WHERE id=$1", [session.gymId]);
+      amount = Number(rows[0].monthly_fee);
+      if (!(amount > 0)) {
+        await client.query("ROLLBACK");
+        await removeProof(proof);
+        return fail("Ask the admin to set the monthly fee in Settings first", 409);
+      }
+    }
+
+    const paid = await client.query(
       `INSERT INTO payments (gym_id, member_id, billing_month, amount, proof_file, manager_id)
-       VALUES ($1,$2,$3,$4,$5,$6)`,
-      [session.gymId, id, `${month}-01`, fee, proof, session.managerId]
+       VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [session.gymId, id, `${month}-01`, amount, proof, session.managerId]
     );
+    if (svc.ids.length) {
+      await client.query(
+        `INSERT INTO payment_services (payment_id, service_id, price)
+         SELECT $1, id, price FROM services WHERE gym_id=$2 AND id = ANY($3::int[])`,
+        [paid.rows[0].id, session.gymId, svc.ids]
+      );
+      await saveServices(client, session.gymId, id, svc.ids);
+    }
+    await client.query("COMMIT");
   } catch (e) {
+    await client.query("ROLLBACK");
     await removeProof(proof);
     if ((e as { code?: string }).code === "23505") return fail("Already marked paid", 409);
     throw e;
+  } finally {
+    client.release();
   }
+
   await logActivity(session, `Marked ${month} paid for ${member.rows[0].full_name}`);
   return Response.json({ ok: true }, { status: 201 });
 }
