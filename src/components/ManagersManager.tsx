@@ -3,13 +3,11 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 type Manager = { id: number; name: string; username: string };
-type Log = { id: number; actor_name: string; action: string; time: string };
 
-export default function ManagersManager({ managers, logs }: { managers: Manager[]; logs: Log[] }) {
+export default function ManagersManager({ managers }: { managers: Manager[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Manager | null>(null);
   const [error, setError] = useState("");
-  const [who, setWho] = useState("");
 
   async function send(url: string, method: string, body?: object) {
     setError("");
@@ -36,8 +34,6 @@ export default function ManagersManager({ managers, logs }: { managers: Manager[
     }
   }
 
-  const actors = [...new Set(logs.map((l) => l.actor_name))];
-
   return (
     <>
       <h1 className="mb-4 text-2xl font-bold">Managers</h1>
@@ -52,28 +48,16 @@ export default function ManagersManager({ managers, logs }: { managers: Manager[
       </form>
       {error && <p className="mb-4 text-red-700">{error}</p>}
 
-      <ul className="mb-8 bg-white">
+      <ul className="bg-white">
         {managers.map((m) => (
-          <li key={m.id} className="flex gap-4 border-b p-2">
+          <li key={m.id} className="flex gap-4 border-b p-3">
             <span className="mr-auto">{m.name} (@{m.username})</span>
             <button className="underline" onClick={() => setEditing(m)}>Edit</button>
             <button className="text-red-700 underline" onClick={() => confirm(`Delete ${m.name}?`) && send(`/api/managers/${m.id}`, "DELETE")}>Delete</button>
           </li>
         ))}
       </ul>
-
-      <h2 className="mb-2 text-xl font-bold">Activity log</h2>
-      <select className="field mb-3" value={who} onChange={(e) => setWho(e.target.value)} aria-label="Filter by person">
-        <option value="">Everyone</option>
-        {actors.map((a) => <option key={a}>{a}</option>)}
-      </select>
-      <ul className="bg-white">
-        {logs.filter((l) => !who || l.actor_name === who).map((l) => (
-          <li key={l.id} className="border-b p-2">
-            <strong>{l.actor_name}</strong>: {l.action} <span className="text-gray-500">{l.time}</span>
-          </li>
-        ))}
-      </ul>
+      {!managers.length && <p className="bg-white p-6 text-center text-[#77798f]">No managers yet.</p>}
     </>
   );
 }

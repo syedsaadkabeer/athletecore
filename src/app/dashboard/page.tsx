@@ -7,6 +7,8 @@ const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) 
 
 export default async function Overview() {
   const { gymId, role } = await requireSession();
+  const gymName = (await db.query("SELECT name FROM gyms WHERE id=$1", [gymId])).rows[0].name;
+
   const { rows } = await db.query(
     `SELECT
        COUNT(*) FILTER (WHERE status='active') AS active,
@@ -24,7 +26,8 @@ export default async function Overview() {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl">Overview</h1>
+      <h1 className="text-2xl">{gymName}</h1>
+      <p className="mb-6 text-[#77798f]">Overview</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Active members" value={r.active} tone="purple" Icon={Users} />
         <StatCard label="Present today" value={r.present} hint="Checked in" tone="green" Icon={CalendarCheck} />

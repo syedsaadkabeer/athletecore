@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, LayoutDashboard, UserCog, Users } from "lucide-react";
+import { ChartColumn, History, LayoutDashboard, Settings, UserCog, Users } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 
 const links = [
@@ -10,6 +10,8 @@ const links = [
   { href: "/dashboard/members", label: "Members", Icon: Users, adminOnly: false },
   { href: "/dashboard/managers", label: "Managers", Icon: UserCog, adminOnly: true },
   { href: "/dashboard/analytics", label: "Analytics", Icon: ChartColumn, adminOnly: true },
+  { href: "/dashboard/activity", label: "Activity log", Icon: History, adminOnly: true },
+  { href: "/dashboard/settings", label: "Settings", Icon: Settings, adminOnly: true },
 ];
 
 export default function Sidebar({ name, role }: { name: string; role: string }) {
