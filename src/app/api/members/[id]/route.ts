@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { encrypt } from "@/lib/crypto";
 import { logActivity } from "@/lib/log";
 import { memberSchema } from "@/lib/members";
+import { checkServices, saveServices } from "@/lib/memberServices";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -16,8 +17,16 @@ export async function PUT(request: Request, { params }: Context) {
   if (!Number.isInteger(id) || !body.success) return fail("Check the member details", 400);
   const m = body.data;
 
+  const client = await db.connect();
   try {
-    const { rows } = await db.query(
+    await client.query("BEGIN");
+    const svc = await checkServices(client, session.gymId, m.service_ids);
+    if (!svc.ok) {
+      await client.query("ROLLBACK");
+      return fail(svc.error, 400);
+    }
+
+    const { rows } = await client.query(
       `UPDATE members SET member_no=COALESCE($1::int, member_no), full_name=$2, phone=$3, address=$4,
          nic_encrypted=$5, date_of_birth=$6, joined_on=COALESCE($7, joined_on), status=$8
        WHERE id=$9 AND gym_id=$10 RETURNING member_no`,
@@ -25,15 +34,24 @@ export async function PUT(request: Request, { params }: Context) {
        m.nic ? encrypt(m.nic) : null, m.date_of_birth || null, m.joined_on || null,
        m.status, id, session.gymId]
     );
-    if (!rows[0]) return fail("Member not found", 404);
+    if (!rows[0]) {
+      await client.query("ROLLBACK");
+      return fail("Member not found", 404);
+    }
+    await saveServices(client, session.gymId, id, svc.ids);
+    await client.query("COMMIT");
+
     await logActivity(session, `Edited member #${rows[0].member_no} ${m.full_name}`);
     return Response.json({ next: `/dashboard/members/${id}` });
   } catch (e) {
+    await client.query("ROLLBACK");
     const err = e as { code?: string; constraint?: string };
     if (err.code === "23505") {
       return fail(err.constraint?.includes("member_no") ? "That membership number is already used" : "That phone number is already registered", 409);
     }
     throw e;
+  } finally {
+    client.release();
   }
 }
 

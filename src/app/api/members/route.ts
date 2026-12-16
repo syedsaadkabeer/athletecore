@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { encrypt } from "@/lib/crypto";
 import { logActivity } from "@/lib/log";
 import { memberSchema } from "@/lib/members";
+import { checkServices, saveServices } from "@/lib/memberServices";
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -15,6 +16,13 @@ export async function POST(request: Request) {
   try {
     await client.query("BEGIN");
     await client.query("SELECT id FROM gyms WHERE id=$1 FOR UPDATE", [session.gymId]);
+
+    const svc = await checkServices(client, session.gymId, m.service_ids);
+    if (!svc.ok) {
+      await client.query("ROLLBACK");
+      return Response.json({ error: svc.error }, { status: 400 });
+    }
+
     const { rows } = await client.query(
       `INSERT INTO members (gym_id, member_no, full_name, phone, address, nic_encrypted,
          date_of_birth, joined_on, status)
@@ -24,7 +32,9 @@ export async function POST(request: Request) {
       [session.gymId, m.member_no === "" ? null : m.member_no, m.full_name, m.phone, m.address,
        m.nic ? encrypt(m.nic) : null, m.date_of_birth || null, m.joined_on || null, m.status]
     );
+    await saveServices(client, session.gymId, rows[0].id, svc.ids);
     await client.query("COMMIT");
+
     await logActivity(session, `Added member #${rows[0].member_no} ${m.full_name}`);
     return Response.json({ next: `/dashboard/members/${rows[0].id}` }, { status: 201 });
   } catch (e) {

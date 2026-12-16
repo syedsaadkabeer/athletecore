@@ -11,4 +11,5 @@ export const memberSchema = z.object({
   date_of_birth: date,
   joined_on: date,
   status: z.enum(["active", "inactive"]),
+  service_ids: z.array(z.number().int()).max(200).default([]),
 });

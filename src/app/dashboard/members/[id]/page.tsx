@@ -20,8 +20,22 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   );
   if (!rows[0]) notFound();
 
+  const all = await db.query(
+    "SELECT id, name, price FROM services WHERE gym_id=$1 AND deleted_at IS NULL ORDER BY name",
+    [gymId]
+  );
+  const mine = await db.query(
+    `SELECT s.id, s.name, s.price FROM member_services ms JOIN services s ON s.id = ms.service_id
+     WHERE ms.member_id=$1 AND ms.gym_id=$2 AND s.deleted_at IS NULL ORDER BY s.name`,
+    [id, gymId]
+  );
+
   const { nic_encrypted, ...rest } = rows[0];
   const member = { ...rest, nic: nic_encrypted ? decrypt(nic_encrypted) : "" };
+
+  const usesServices = all.rows.length > 0;
+  const total = mine.rows.reduce((sum, s) => sum + Number(s.price), 0);
+  const fee = usesServices ? (mine.rows.length ? `Rs ${total}` : "Not set. Edit the member to choose services") : `Rs ${member.fee}`;
 
   const details = [
     ["Membership number", member.member_no],
@@ -30,7 +44,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
     ["NIC", member.nic],
     ["Date of birth", member.date_of_birth],
     ["Joined", member.joined_on],
-    ["Monthly fee", `Rs ${member.fee}`],
+    ...(usesServices ? [["Services", mine.rows.map((s) => `${s.name} (Rs ${s.price})`).join(", ")]] : []),
+    ["Monthly fee", fee],
     ["Status", member.status],
   ];
 
@@ -51,7 +66,9 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
       <Link href={`/dashboard/members/${id}/attendance`} className="btn mt-4 ml-3 inline-block">
         View attendance
       </Link>
-      {role === "admin" && <MemberActions member={member} />}
+      {role === "admin" && (
+        <MemberActions member={member} services={all.rows} selected={mine.rows.map((s) => s.id)} />
+      )}
     </>
   );
 }

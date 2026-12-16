@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
-import MemberForm, { type MemberValues } from "@/components/MemberForm";
+import MemberForm, { type MemberValues, type ServiceOption } from "@/components/MemberForm";
 
-export default function MemberActions({ member }: { member: MemberValues }) {
+export default function MemberActions({ member, services, selected }: {
+  member: MemberValues; services: ServiceOption[]; selected: number[];
+}) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState("");
 
@@ -20,7 +22,7 @@ export default function MemberActions({ member }: { member: MemberValues }) {
         <button className="text-red-700 underline" onClick={remove}>Delete</button>
       </div>
       {error && <p className="mb-3 text-red-700">{error}</p>}
-      {editing && <MemberForm member={member} />}
+      {editing && <MemberForm member={member} services={services} selected={selected} />}
     </div>
   );
 }
