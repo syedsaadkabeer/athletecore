@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 
 export type MemberValues = {
   id: number; member_no: number; full_name: string; phone: string; address: string; nic: string;
-  date_of_birth: string; joined_on: string; monthly_fee: string; status: string;
+  date_of_birth: string; joined_on: string; status: string;
 };
 
 const fields = [
@@ -14,7 +14,6 @@ const fields = [
   ["nic", "NIC number", "text"],
   ["date_of_birth", "Date of birth", "date"],
   ["joined_on", "Joining date (blank = today)", "date"],
-  ["monthly_fee", "Monthly fee", "number"],
 ] as const;
 
 export default function MemberForm({ member }: { member?: MemberValues }) {
@@ -39,9 +38,8 @@ export default function MemberForm({ member }: { member?: MemberValues }) {
         <label key={name}>
           {label}
           <input className="field" name={name} type={type} defaultValue={member?.[name]}
-            min={name === "member_no" ? 1 : type === "number" ? 0 : undefined}
-            step={name === "monthly_fee" ? "0.01" : name === "member_no" ? "1" : undefined}
-            required={["full_name", "phone", "monthly_fee"].includes(name)} />
+            min={name === "member_no" ? 1 : undefined} step={name === "member_no" ? "1" : undefined}
+            required={["full_name", "phone"].includes(name)} />
         </label>
       ))}
       <label>

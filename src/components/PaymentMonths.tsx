@@ -55,7 +55,7 @@ export default function PaymentMonths({ memberId, fee, months, isAdmin }: {
                 <span className="badge badge-unpaid">Unpaid</span>
                 <form onSubmit={(e) => submit(e, "POST")} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="month" value={m.month} />
-                  <input className="border p-1" type="number" name="amount" defaultValue={fee} min="0.01" step="0.01" required aria-label="Amount" />
+                  <span className="font-semibold">Rs {fee}</span>
                   <input type="file" name="proof" accept={accept} aria-label="Proof (optional)" />
                   <button className="btn">Mark paid</button>
                 </form>

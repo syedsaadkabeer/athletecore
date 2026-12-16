@@ -9,7 +9,11 @@ export default async function PaymentsPage({ params }: { params: Promise<{ id: s
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
 
-  const member = await db.query("SELECT full_name, monthly_fee FROM members WHERE id=$1 AND gym_id=$2", [id, gymId]);
+  const member = await db.query(
+    `SELECT m.full_name, g.monthly_fee FROM members m JOIN gyms g ON g.id=m.gym_id
+     WHERE m.id=$1 AND m.gym_id=$2`,
+    [id, gymId]
+  );
   if (!member.rows[0]) notFound();
 
   const months = await db.query(
@@ -28,6 +32,9 @@ export default async function PaymentsPage({ params }: { params: Promise<{ id: s
     <>
       <Link href={`/dashboard/members/${id}`} className="underline">Back to member</Link>
       <h1 className="my-4 text-2xl font-bold">Payments: {member.rows[0].full_name}</h1>
+      {Number(member.rows[0].monthly_fee) <= 0 && (
+        <p className="mb-4 text-red-700">The monthly fee isn’t set yet. The admin can set it in Settings.</p>
+      )}
       <PaymentMonths memberId={id} fee={member.rows[0].monthly_fee} months={months.rows} isAdmin={role === "admin"} />
     </>
   );

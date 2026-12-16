@@ -3,7 +3,8 @@ CREATE TABLE gyms (
   name VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
   password_hash TEXT NOT NULL
-  email_verified_at TIMESTAMPTZ
+  email_verified_at TIMESTAMPTZ,
+  monthly_fee NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (monthly_fee >= 0)
 );
 
 CREATE TABLE managers (

@@ -10,6 +10,5 @@ export const memberSchema = z.object({
   nic: z.string().trim().max(30),
   date_of_birth: date,
   joined_on: date,
-  monthly_fee: z.coerce.number().min(0).max(99999999),
   status: z.enum(["active", "inactive"]),
 });

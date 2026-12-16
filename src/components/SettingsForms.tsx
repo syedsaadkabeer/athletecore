@@ -25,8 +25,9 @@ function useSave(url: string) {
 const Note = ({ msg }: { msg: { ok: boolean; text: string } | null }) =>
   msg && <p className={msg.ok ? "text-green-700" : "text-red-700"}>{msg.text}</p>;
 
-export default function SettingsForms({ name, email }: { name: string; email: string }) {
+export default function SettingsForms({ name, email, fee }: { name: string; email: string; fee: string }) {
   const rename = useSave("/api/settings/name");
+  const feeForm = useSave("/api/settings/fee");
   const password = useSave("/api/settings/password");
 
   return (
@@ -39,6 +40,16 @@ export default function SettingsForms({ name, email }: { name: string; email: st
         <p className="text-sm text-[#77798f]">Account email: {email}</p>
         <Note msg={rename.msg} />
         <button className="btn">Save name</button>
+      </form>
+
+      <form onSubmit={(e) => feeForm.save(e, "Monthly fee updated")} className="bg-white space-y-3 p-6">
+        <h2 className="font-bold">Monthly fee</h2>
+        <label className="block">Fee for every member (Rs)
+          <input className="field" name="fee" type="number" min="1" step="0.01" defaultValue={Number(fee) || ""} required />
+        </label>
+        <p className="text-sm text-[#77798f]">Applies to all members. Payments already recorded keep their amount.</p>
+        <Note msg={feeForm.msg} />
+        <button className="btn">Save fee</button>
       </form>
 
       <form onSubmit={(e) => password.save(e, "Password changed")} className="bg-white space-y-3 p-6">

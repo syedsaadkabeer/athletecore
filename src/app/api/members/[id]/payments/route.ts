@@ -24,10 +24,11 @@ export async function POST(request: Request, { params }: Context) {
   const id = Number((await params).id);
   const form = await request.formData();
   const month = String(form.get("month"));
-  const amount = Number(form.get("amount"));
-  if (!Number.isInteger(id) || !validMonth(month) || !(amount >= 0.01 && amount <= 99999999)) {
-    return fail("Check the payment details", 400);
-  }
+  if (!Number.isInteger(id) || !validMonth(month)) return fail("Check the payment details", 400);
+
+  const gym = await db.query("SELECT monthly_fee FROM gyms WHERE id=$1", [session.gymId]);
+  const fee = Number(gym.rows[0].monthly_fee);
+  if (!(fee > 0)) return fail("Ask the admin to set the monthly fee in Settings first", 409);
 
   const member = await db.query(
     `SELECT full_name FROM members WHERE id=$1 AND gym_id=$2
@@ -47,7 +48,7 @@ export async function POST(request: Request, { params }: Context) {
     await db.query(
       `INSERT INTO payments (gym_id, member_id, billing_month, amount, proof_file, manager_id)
        VALUES ($1,$2,$3,$4,$5,$6)`,
-      [session.gymId, id, `${month}-01`, amount, proof, session.managerId]
+      [session.gymId, id, `${month}-01`, fee, proof, session.managerId]
     );
   } catch (e) {
     await removeProof(proof);
