@@ -2,11 +2,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, History, LayoutDashboard, Settings, UserCog, Users } from "lucide-react";
+import { ChartColumn, ClipboardCheck, History, LayoutDashboard, Settings, UserCog, Users } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 
 const links = [
   { href: "/dashboard", label: "Overview", Icon: LayoutDashboard, adminOnly: false },
+  { href: "/dashboard/attendance", label: "Mark attendance", Icon: ClipboardCheck, adminOnly: false },
   { href: "/dashboard/members", label: "Members", Icon: Users, adminOnly: false },
   { href: "/dashboard/managers", label: "Managers", Icon: UserCog, adminOnly: true },
   { href: "/dashboard/analytics", label: "Analytics", Icon: ChartColumn, adminOnly: true },
