@@ -18,19 +18,21 @@ export async function POST(request: Request) {
     const { rows } = await client.query(
       `INSERT INTO members (gym_id, member_no, full_name, phone, address, nic_encrypted,
          date_of_birth, joined_on, monthly_fee, status)
-       VALUES ($1, (SELECT COALESCE(MAX(member_no),0)+1 FROM members WHERE gym_id=$1),
-         $2, $3, $4, $5, $6, COALESCE($7, CURRENT_DATE), $8, $9)
+       VALUES ($1, COALESCE($2::int, (SELECT COALESCE(MAX(member_no),0)+1 FROM members WHERE gym_id=$1)),
+         $3, $4, $5, $6, $7, COALESCE($8, CURRENT_DATE), $9, $10)
        RETURNING id, member_no`,
-      [session.gymId, m.full_name, m.phone, m.address, m.nic ? encrypt(m.nic) : null,
-       m.date_of_birth || null, m.joined_on || null, m.monthly_fee, m.status]
+      [session.gymId, m.member_no === "" ? null : m.member_no, m.full_name, m.phone, m.address,
+       m.nic ? encrypt(m.nic) : null, m.date_of_birth || null, m.joined_on || null, m.monthly_fee, m.status]
     );
     await client.query("COMMIT");
     await logActivity(session, `Added member #${rows[0].member_no} ${m.full_name}`);
     return Response.json({ next: `/dashboard/members/${rows[0].id}` }, { status: 201 });
   } catch (e) {
     await client.query("ROLLBACK");
-    if ((e as { code?: string }).code === "23505") {
-      return Response.json({ error: "That phone number is already registered" }, { status: 409 });
+    const err = e as { code?: string; constraint?: string };
+    if (err.code === "23505") {
+      const dup = err.constraint?.includes("member_no") ? "That membership number is already used" : "That phone number is already registered";
+      return Response.json({ error: dup }, { status: 409 });
     }
     throw e;
   } finally {

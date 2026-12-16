@@ -18,17 +18,21 @@ export async function PUT(request: Request, { params }: Context) {
 
   try {
     const { rows } = await db.query(
-      `UPDATE members SET full_name=$1, phone=$2, address=$3, nic_encrypted=$4,
-         date_of_birth=$5, joined_on=COALESCE($6, joined_on), monthly_fee=$7, status=$8
-       WHERE id=$9 AND gym_id=$10 RETURNING member_no`,
-      [m.full_name, m.phone, m.address, m.nic ? encrypt(m.nic) : null,
-       m.date_of_birth || null, m.joined_on || null, m.monthly_fee, m.status, id, session.gymId]
+      `UPDATE members SET member_no=COALESCE($1::int, member_no), full_name=$2, phone=$3, address=$4,
+         nic_encrypted=$5, date_of_birth=$6, joined_on=COALESCE($7, joined_on), monthly_fee=$8, status=$9
+       WHERE id=$10 AND gym_id=$11 RETURNING member_no`,
+      [m.member_no === "" ? null : m.member_no, m.full_name, m.phone, m.address,
+       m.nic ? encrypt(m.nic) : null, m.date_of_birth || null, m.joined_on || null,
+       m.monthly_fee, m.status, id, session.gymId]
     );
     if (!rows[0]) return fail("Member not found", 404);
     await logActivity(session, `Edited member #${rows[0].member_no} ${m.full_name}`);
     return Response.json({ next: `/dashboard/members/${id}` });
   } catch (e) {
-    if ((e as { code?: string }).code === "23505") return fail("That phone number is already registered", 409);
+    const err = e as { code?: string; constraint?: string };
+    if (err.code === "23505") {
+      return fail(err.constraint?.includes("member_no") ? "That membership number is already used" : "That phone number is already registered", 409);
+    }
     throw e;
   }
 }

@@ -6,12 +6,14 @@ type Row = { id: number; member_no: number; full_name: string; phone: string; st
 
 export default function MemberList({ members }: { members: Row[] }) {
   const [search, setSearch] = useState("");
-  const term = search.trim().toLowerCase();
-  const shown = members.filter((m) => m.full_name.toLowerCase().includes(term) || m.phone.includes(term));
+  const term = search.trim().toLowerCase().replace(/^#/, "");
+  const shown = members.filter(
+    (m) => m.full_name.toLowerCase().includes(term) || m.phone.includes(term) || String(m.member_no) === term
+  );
 
   return (
     <>
-      <input className="field mb-3" placeholder="Search by full name or phone number"
+      <input className="field mb-3" placeholder="Search by name, phone or membership number"
         value={search} onChange={(e) => setSearch(e.target.value)} />
       <ul className="bg-white">
         {shown.map((m) => (
@@ -27,7 +29,7 @@ export default function MemberList({ members }: { members: Row[] }) {
           </li>
         ))}
       </ul>
-            {!shown.length && <p className="bg-white p-6 text-center text-[#77798f]">No members found.</p>}
+      {!shown.length && <p className="bg-white p-6 text-center text-[#77798f]">No members found.</p>}
     </>
   );
 }

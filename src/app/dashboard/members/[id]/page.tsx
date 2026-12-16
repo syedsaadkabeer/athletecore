@@ -19,11 +19,11 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
   );
   if (!rows[0]) notFound();
 
-  const { nic_encrypted, member_no, ...rest } = rows[0];
+  const { nic_encrypted, ...rest } = rows[0];
   const member = { ...rest, nic: nic_encrypted ? decrypt(nic_encrypted) : "" };
 
   const details = [
-    ["Membership number", member_no],
+    ["Membership number", member.member_no],
     ["Phone", member.phone],
     ["Address", member.address],
     ["NIC", member.nic],
@@ -48,8 +48,8 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
         Check payment details
       </Link>
       <Link href={`/dashboard/members/${id}/attendance`} className="btn mt-4 ml-3 inline-block">
-  View attendance
-</Link>
+        View attendance
+      </Link>
       {role === "admin" && <MemberActions member={member} />}
     </>
   );
