@@ -3,6 +3,7 @@ CREATE TABLE gyms (
   name VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
   password_hash TEXT NOT NULL
+  email_verified_at TIMESTAMPTZ
 );
 
 CREATE TABLE managers (
@@ -70,4 +71,13 @@ CREATE TABLE activity_logs (
   actor_name VARCHAR(100) NOT NULL,
   action TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE email_tokens (
+  id SERIAL PRIMARY KEY,
+  gym_id INT NOT NULL REFERENCES gyms(id) ON DELETE CASCADE,
+  purpose VARCHAR(10) NOT NULL CHECK (purpose IN ('verify', 'reset')),
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at TIMESTAMPTZ
 );

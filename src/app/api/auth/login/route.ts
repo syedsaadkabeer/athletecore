@@ -18,6 +18,9 @@ export async function POST(request: Request) {
   if (!gym || !(await bcrypt.compare(String(body?.password ?? ""), gym.password_hash))) {
     return Response.json({ error: "Wrong email or password" }, { status: 401 });
   }
+  if (!gym.email_verified_at) {
+    return Response.json({ error: "Please verify your email first. Use “Resend verification email” below." }, { status: 403 });
+  }
 
   clearAttempts(`login:${email}`);
   await startGym(gym.id);
