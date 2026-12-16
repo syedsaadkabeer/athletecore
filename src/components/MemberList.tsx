@@ -16,16 +16,18 @@ export default function MemberList({ members }: { members: Row[] }) {
       <ul className="bg-white">
         {shown.map((m) => (
           <li key={m.id} className="border-b">
-            <Link href={`/dashboard/members/${m.id}`} className="flex flex-wrap gap-4 p-3 hover:bg-gray-100">
-              <span>#{m.member_no}</span>
-              <strong className="mr-auto">{m.full_name}</strong>
+            <Link href={`/dashboard/members/${m.id}`} className="flex flex-wrap items-center gap-4 p-3">
+              <span className="avatar">{m.full_name[0]}</span>
+              <strong className="mr-auto">
+                {m.full_name} <span className="font-normal text-[#77798f]">#{m.member_no}</span>
+              </strong>
               <span>{m.phone}</span>
-              <span>{m.status}</span>
+              <span className={`badge badge-${m.status}`}>{m.status}</span>
             </Link>
           </li>
         ))}
       </ul>
-      {!shown.length && <p>No members found.</p>}
+            {!shown.length && <p className="bg-white p-6 text-center text-[#77798f]">No members found.</p>}
     </>
   );
 }

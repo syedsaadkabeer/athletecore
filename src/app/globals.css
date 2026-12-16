@@ -60,3 +60,13 @@ main.max-w-sm::before {
   content: ""; display: block; height: 84px; margin-bottom: 1.5rem; border-radius: 12px;
   background: #0a0b25 url("/logo.png") center / contain no-repeat;
 }
+
+.badge { display: inline-block; border-radius: 999px; padding: .15rem .7rem; font-size: .8rem; font-weight: 700; text-transform: capitalize; }
+.badge-active, .badge-paid { background: #e3f6ee; color: #12855a; }
+.badge-inactive { background: #eef0f6; color: #77798f; }
+.badge-unpaid { background: #fde8e8; color: #c73e3e; }
+.avatar { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 999px; background: #f0ebff; color: #7654e8; font-weight: 800; }
+
+label { font-weight: 600; font-size: .9rem; }
+label .field { margin-top: .3rem; font-weight: 400; }
+main .underline:not(.text-red-700) { color: #7654e8; font-weight: 600; }

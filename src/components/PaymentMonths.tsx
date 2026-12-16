@@ -34,7 +34,7 @@ export default function PaymentMonths({ memberId, fee, months, isAdmin }: {
             <strong className="w-36">{m.label}</strong>
             {m.id ? (
               <>
-                <span className="font-semibold text-green-700">Paid Rs {m.amount}</span>
+                <span className="badge badge-paid">Paid · Rs {m.amount}</span>
                 {m.has_proof && <a className="underline" href={`/api/payments/${m.id}/proof`} target="_blank">View proof</a>}
                 {isAdmin && (
                   <>
@@ -52,7 +52,7 @@ export default function PaymentMonths({ memberId, fee, months, isAdmin }: {
               </>
             ) : (
               <>
-                <span className="font-semibold text-red-700">Unpaid</span>
+                <span className="badge badge-unpaid">Unpaid</span>
                 <form onSubmit={(e) => submit(e, "POST")} className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="month" value={m.month} />
                   <input className="border p-1" type="number" name="amount" defaultValue={fee} min="0.01" step="0.01" required aria-label="Amount" />

@@ -47,7 +47,7 @@ export default async function AttendancePage({ params }: { params: Promise<{ id:
           </h2>
           <div className="grid grid-cols-7 gap-1 text-center">
             {days.map((d) => (
-              <div key={d.day} className={`border p-2 ${colours[d.mark]}`}>
+              <div key={d.day} className={`rounded-lg border border-[#e9eaf2] p-2 ${colours[d.mark]}`}>
                 <div className="text-xs">{d.day}</div>
                 <strong>{d.mark || "–"}</strong>
               </div>
