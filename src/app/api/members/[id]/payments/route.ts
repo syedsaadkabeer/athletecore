@@ -8,7 +8,7 @@ type Context = { params: Promise<{ id: string }> };
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 const validMonth = (m: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
-const badFile = "Proof must be a JPG, PNG or PDF up to 5 MB";
+const badFile = "Proof must be a JPG, PNG or PDF up to 4 MB";
 
 async function findPayment(memberId: number, gymId: number, month: string) {
   const { rows } = await db.query(
