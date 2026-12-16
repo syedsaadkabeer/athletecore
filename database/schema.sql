@@ -29,7 +29,6 @@ CREATE TABLE members (
   nic_encrypted TEXT,
   date_of_birth DATE,
   fingerprint_encrypted TEXT,
-  monthly_fee NUMERIC(10,2) NOT NULL CHECK (monthly_fee >= 0),
   status VARCHAR(10) NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
   joined_on DATE NOT NULL DEFAULT CURRENT_DATE,
   UNIQUE (id, gym_id),
