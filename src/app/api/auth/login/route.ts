@@ -2,10 +2,16 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { startGym, startSession } from "@/lib/auth";
+import { clearAttempts, tooManyAttempts } from "@/lib/ratelimit";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const email = String(body?.email ?? "").toLowerCase();
+
+  if (tooManyAttempts(`login:${email}`)) {
+    return Response.json({ error: "Too many attempts. Try again in 15 minutes" }, { status: 429 });
+  }
+
   const { rows } = await db.query("SELECT * FROM gyms WHERE email=$1", [email]);
   const gym = rows[0];
 
@@ -13,6 +19,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Wrong email or password" }, { status: 401 });
   }
 
+  clearAttempts(`login:${email}`);
   await startGym(gym.id);
   (await cookies()).delete("session");
 

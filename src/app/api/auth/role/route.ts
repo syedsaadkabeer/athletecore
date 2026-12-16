@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { getGym, startSession } from "@/lib/auth";
+import { clearAttempts, tooManyAttempts } from "@/lib/ratelimit";
 
 export async function POST(request: Request) {
   const gym = await getGym();
@@ -9,6 +10,11 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const role = body?.role === "admin" ? "admin" : "manager";
   const login = String(body?.login ?? "").trim().toLowerCase();
+  const key = `role:${gym.gymId}:${role}:${login}`;
+
+  if (tooManyAttempts(key)) {
+    return Response.json({ error: "Too many attempts. Try again in 15 minutes" }, { status: 429 });
+  }
 
   const { rows } =
     role === "admin"
@@ -23,6 +29,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Wrong login or password" }, { status: 401 });
   }
 
+  clearAttempts(key);
   await startSession({
     gymId: gym.gymId,
     role,
