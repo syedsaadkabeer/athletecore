@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import ServicesManager from "@/components/ServicesManager";
 import SettingsForms from "@/components/SettingsForms";
+import { PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -16,7 +17,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl">Settings</h1>
+      <PageHeader title="Settings" />
       <SettingsForms name={gym.rows[0].name} email={gym.rows[0].email} fee={gym.rows[0].monthly_fee} />
       <ServicesManager services={services.rows} />
     </>

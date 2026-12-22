@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import MemberList from "@/components/MemberList";
+import { PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -12,10 +14,9 @@ export default async function MembersPage() {
 
   return (
     <>
-      <div className="mb-4 flex justify-between">
-        <h1 className="text-2xl font-bold">Members</h1>
-        <Link href="/dashboard/members/new" className="btn">Add member</Link>
-      </div>
+      <PageHeader title="Members">
+        <Link href="/dashboard/members/new" className="btn"><Plus size={18} aria-hidden="true" /> Add member</Link>
+      </PageHeader>
       <MemberList members={rows} />
     </>
   );

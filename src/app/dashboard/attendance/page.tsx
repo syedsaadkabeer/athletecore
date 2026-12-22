@@ -1,4 +1,5 @@
 import CheckInForm from "@/components/CheckInForm";
+import { Avatar, PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -14,19 +15,21 @@ export default async function MarkAttendancePage() {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl">Mark attendance</h1>
+      <PageHeader title="Mark attendance" />
       <CheckInForm />
-      <h2 className="mb-2 font-bold">Present today ({rows.length})</h2>
-      <ul className="bg-white">
-        {rows.map((r) => (
-          <li key={r.id} className="flex gap-3 border-b p-3">
-            <span className="badge badge-paid">P</span>
-            <strong className="mr-auto">{r.full_name} <span className="font-normal text-[#77798f]">#{r.member_no}</span></strong>
-            <span className="text-[#77798f]">{r.time}</span>
-          </li>
-        ))}
-      </ul>
-      {!rows.length && <p className="bg-white p-6 text-center text-[#77798f]">Nobody has checked in yet today.</p>}
+      <section className="card mt-4">
+        <h2 className="mb-5">Present today ({rows.length})</h2>
+        <ul className="rows">
+          {rows.map((r) => (
+            <li key={r.id} className="flex items-center gap-4">
+              <Avatar name={r.full_name} id={r.id} />
+              <p className="mr-auto min-w-0 wrap-anywhere"><strong className="font-semibold">{r.full_name}</strong> <span className="text-sm text-muted">#{r.member_no}</span></p>
+              <span className="text-sm whitespace-nowrap text-muted">{r.time}</span>
+            </li>
+          ))}
+        </ul>
+        {!rows.length && <p className="empty">Nobody has checked in yet today.</p>}
+      </section>
     </>
   );
 }

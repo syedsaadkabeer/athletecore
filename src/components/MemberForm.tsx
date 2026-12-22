@@ -1,5 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import ServicePicker from "@/components/ServicePicker";
+import { rs } from "@/lib/format";
 
 export type MemberValues = {
   id: number; member_no: number; full_name: string; phone: string; address: string; nic: string;
@@ -43,7 +45,7 @@ export default function MemberForm({ member, services, selected }: {
   }
 
   return (
-    <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={save} className="grid items-end gap-x-5 gap-y-4 sm:grid-cols-2">
       {fields.map(([name, label, type]) => (
         <label key={name}>
           {label}
@@ -61,21 +63,15 @@ export default function MemberForm({ member, services, selected }: {
       </label>
 
       {services.length > 0 && (
-        <fieldset className="bg-white space-y-2 p-4 sm:col-span-2">
-          <legend className="px-1 font-semibold">Services</legend>
-          {services.map((s) => (
-            <label key={s.id} className="flex items-center gap-3 font-normal">
-              <input type="checkbox" checked={chosen.includes(s.id)} onChange={() => toggle(s.id)} />
-              <span className="mr-auto">{s.name}</span>
-              <span>Rs {s.price}</span>
-            </label>
-          ))}
-          <p className="border-t border-[#e9eaf2] pt-2 font-bold">Monthly total: Rs {total}</p>
+        <fieldset className="mt-2 sm:col-span-2">
+          <legend className="mb-3 text-[.9rem] font-medium">Services</legend>
+          <ServicePicker services={services} chosen={chosen} onToggle={toggle} />
+          <p className="mt-4 text-lg font-semibold">Monthly total: {rs(total)}</p>
         </fieldset>
       )}
 
-      {error && <p className="text-red-700 sm:col-span-2">{error}</p>}
-      <button className="btn sm:col-span-2">{member ? "Save changes" : "Add member"}</button>
+      {error && <p role="alert" className="text-red-700 sm:col-span-2">{error}</p>}
+      <button className="btn mt-2 sm:justify-self-start">{member ? "Save changes" : "Add member"}</button>
     </form>
   );
 }

@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalendarCheck, Wallet } from "lucide-react";
 import MemberActions from "@/components/MemberActions";
+import { Avatar, PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { decrypt } from "@/lib/crypto";
 import { db } from "@/lib/db";
+import { rs } from "@/lib/format";
 
 export default async function MemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { gymId, role } = await requireSession();
@@ -35,37 +38,40 @@ export default async function MemberPage({ params }: { params: Promise<{ id: str
 
   const usesServices = all.rows.length > 0;
   const total = mine.rows.reduce((sum, s) => sum + Number(s.price), 0);
-  const fee = usesServices ? (mine.rows.length ? `Rs ${total}` : "Not set. Edit the member to choose services") : `Rs ${member.fee}`;
+  const fee = usesServices ? (mine.rows.length ? rs(total) : "Not set. Edit the member to choose services") : rs(member.fee);
 
   const details = [
-    ["Membership number", member.member_no],
     ["Phone", member.phone],
     ["Address", member.address],
     ["NIC", member.nic],
     ["Date of birth", member.date_of_birth],
     ["Joined", member.joined_on],
-    ...(usesServices ? [["Services", mine.rows.map((s) => `${s.name} (Rs ${s.price})`).join(", ")]] : []),
+    ...(usesServices ? [["Services", mine.rows.map((s) => `${s.name} (${rs(s.price)})`).join(", ")]] : []),
     ["Monthly fee", fee],
-    ["Status", member.status],
   ];
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">{member.full_name}</h1>
-      <dl className="grid grid-cols-2 gap-2 bg-white p-4">
-        {details.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-gray-500">{label}</dt>
-            <dd>{value || "Not provided"}</dd>
-          </div>
-        ))}
-      </dl>
-      <Link href={`/dashboard/members/${id}/payments`} className="btn mt-4 inline-block">
-        Check payment details
-      </Link>
-      <Link href={`/dashboard/members/${id}/attendance`} className="btn mt-4 ml-3 inline-block">
-        View attendance
-      </Link>
+      <PageHeader title={member.full_name} back={{ href: "/dashboard/members", label: "Members" }} />
+      <section className="card">
+        <div className="mb-6 flex flex-wrap items-center gap-4 border-b border-line pb-6">
+          <Avatar name={member.full_name} id={member.id} />
+          <p className="mr-auto"><span className="block text-sm text-muted">Membership number</span><strong className="text-lg font-semibold">#{member.member_no}</strong></p>
+          <span className={`badge badge-${member.status}`}>{member.status}</span>
+        </div>
+        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {details.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className={`mt-0.5 wrap-anywhere ${value ? "font-medium" : "text-muted"}`}>{value || "Not provided"}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href={`/dashboard/members/${id}/payments`} className="btn"><Wallet size={18} aria-hidden="true" /> Check payment details</Link>
+          <Link href={`/dashboard/members/${id}/attendance`} className="btn btn-line"><CalendarCheck size={18} aria-hidden="true" /> View attendance</Link>
+        </div>
+      </section>
       {role === "admin" && (
         <MemberActions member={member} services={all.rows} selected={mine.rows.map((s) => s.id)} />
       )}

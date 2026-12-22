@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import ActivityLog from "@/components/ActivityLog";
+import { PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -14,7 +15,7 @@ export default async function ActivityPage() {
   );
   return (
     <>
-      <h1 className="mb-6 text-2xl">Activity log</h1>
+      <PageHeader title="Activity log" />
       <ActivityLog logs={rows} />
     </>
   );

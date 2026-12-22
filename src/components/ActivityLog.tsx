@@ -9,21 +9,25 @@ export default function ActivityLog({ logs }: { logs: Log[] }) {
   const shown = logs.filter((l) => !who || l.actor_name === who);
 
   return (
-    <>
-      <select className="field mb-4 max-w-xs" value={who} onChange={(e) => setWho(e.target.value)} aria-label="Filter by person">
-        <option value="">Everyone</option>
-        {actors.map((a) => <option key={a}>{a}</option>)}
-      </select>
-      <ul className="bg-white">
+    <section className="card">
+      <label className="mb-6 block max-w-xs">Show activity by
+        <select className="field" value={who} onChange={(e) => setWho(e.target.value)}>
+          <option value="">Everyone</option>
+          {actors.map((a) => <option key={a}>{a}</option>)}
+        </select>
+      </label>
+      <ul className="rows">
         {shown.map((l) => (
-          <li key={l.id} className="flex flex-wrap gap-3 border-b p-3">
-            <strong>{l.actor_name}</strong>
-            <span className="mr-auto">{l.action}</span>
-            <span className="text-[#77798f]">{l.time}</span>
+          <li key={l.id} className="flex gap-4">
+            <span className="mt-2 size-2 flex-none rounded-full bg-sky" aria-hidden="true" />
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <p className="min-w-0 wrap-anywhere"><strong className="font-semibold">{l.actor_name}</strong> {l.action}</p>
+              <span className="text-sm whitespace-nowrap text-muted">{l.time}</span>
+            </div>
           </li>
         ))}
       </ul>
-      {!shown.length && <p className="bg-white p-6 text-center text-[#77798f]">No activity yet.</p>}
-    </>
+      {!shown.length && <p className="empty">No activity yet.</p>}
+    </section>
   );
 }

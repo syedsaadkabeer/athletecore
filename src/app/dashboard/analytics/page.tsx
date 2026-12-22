@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { Bar, StatCard } from "@/components/ui";
+import { Meter, PageHeader, StatCard } from "@/components/ui";
 import { CalendarCheck, UserPlus, Wallet } from "lucide-react";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { rs } from "@/lib/format";
 
 export default async function AnalyticsPage() {
   const { gymId, role } = await requireSession();
@@ -33,24 +34,49 @@ export default async function AnalyticsPage() {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl">Analytics</h1>
+      <PageHeader title="Analytics" />
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Revenue this month" value={`Rs ${now.revenue}`} tone="amber" Icon={Wallet} />
-        <StatCard label="Active members (21+ days)" value={now.active} tone="green" Icon={CalendarCheck} />
-        <StatCard label="New members" value={now.joined} tone="purple" Icon={UserPlus} />
+        <StatCard label="Revenue this month" value={rs(now.revenue)} tone="lime" Icon={Wallet} />
+        <StatCard label="Active members (21+ days)" value={now.active} Icon={CalendarCheck} />
+        <StatCard label="New members" value={now.joined} Icon={UserPlus} />
       </div>
 
-      <div className="bg-white mt-6 p-6">
-        <h2 className="mb-4 font-bold">Last 12 months</h2>
-        {months.map((m) => (
-          <div key={m.label} className="mb-6 border-b border-[#e9eaf2] pb-2">
-            <p className="mb-2 font-semibold">{m.label}</p>
-            <Bar label="Revenue received" value={`Rs ${m.revenue}`} percent={(m.revenue / best) * 100} tone="purple" />
-            <Bar label="Active members" value={`${m.active} of ${total}`} percent={total ? (m.active / total) * 100 : 0} tone="green" />
-            <p className="mb-2 text-sm text-[#77798f]">New members: <strong>{m.joined}</strong></p>
-          </div>
-        ))}
-      </div>
+      <section className="card mt-4 bg-ink text-white">
+        <h2>Revenue received</h2>
+        <p className="mt-1 mb-8 text-sm text-[#c3cad6]">Last 12 months. This month is in lime.</p>
+        <ol className="columns">
+          {[...months].reverse().map((m) => (
+            <li key={m.label} tabIndex={0} aria-label={`${m.label}: ${rs(m.revenue)}`} className={m === now ? "now" : ""}>
+              <span className="bar" style={{ height: `${(m.revenue / best) * 85}%` }}>
+                <span className="tip"><strong>{rs(m.revenue)}</strong>{m.label}</span>
+              </span>
+              {m.label.slice(0, 3)}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="card mt-4">
+        <h2 className="mb-5">Month by month</h2>
+        <table className="table">
+          <thead><tr><th>Month</th><th>Revenue</th><th>Active members</th><th>New</th></tr></thead>
+          <tbody>
+            {months.map((m) => (
+              <tr key={m.label}>
+                <td className="font-medium">{m.label}</td>
+                <td>{rs(m.revenue)}</td>
+                <td>
+                  <div className="flex items-center gap-4">
+                    <span className="whitespace-nowrap sm:w-20">{m.active} of {total}</span>
+                    <div className="flex-1 max-sm:hidden"><Meter percent={total ? (m.active / total) * 100 : 0} /></div>
+                  </div>
+                </td>
+                <td>{m.joined}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </>
   );
 }

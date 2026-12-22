@@ -1,12 +1,13 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import AttendanceActions from "@/components/AttendanceActions";
+import { PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 type Day = { label: string; day: string; mark: "P" | "A" | "C" | "" };
 
-const colours = { P: "bg-green-600 text-white", A: "bg-red-600 text-white", C: "bg-gray-300", "": "bg-white" };
+const colours = { P: "bg-lime", A: "bg-coral", C: "bg-[#e1e7ea]", "": "border border-line" };
+const key = [["P", "Present"], ["A", "Absent"], ["C", "Gym closed"]] as const;
 
 export default async function AttendancePage({ params }: { params: Promise<{ id: string }> }) {
   const { gymId, role } = await requireSession();
@@ -36,25 +37,35 @@ export default async function AttendancePage({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <Link href={`/dashboard/members/${id}`} className="underline">Back to member</Link>
-      <h1 className="my-4 text-2xl font-bold">Attendance: {member.rows[0].full_name}</h1>
+      <PageHeader title="Attendance" note={member.rows[0].full_name} back={{ href: `/dashboard/members/${id}`, label: "Back to member" }} />
       <AttendanceActions memberId={id} isAdmin={role === "admin"} />
 
-      {[...months].map(([label, days]) => (
-        <section key={label} className="mb-6">
-          <h2 className="mb-2 font-bold">
-            {label}: {days.filter((d) => d.mark === "P").length} days present
-          </h2>
-          <div className="grid grid-cols-7 gap-1 text-center">
-            {days.map((d) => (
-              <div key={d.day} className={`rounded-lg border border-[#e9eaf2] p-2 ${colours[d.mark]}`}>
-                <div className="text-xs">{d.day}</div>
-                <strong>{d.mark || "–"}</strong>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
+      <ul className="my-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+        {key.map(([mark, meaning]) => (
+          <li key={mark} className="flex items-center gap-2">
+            <span className={`grid size-7 place-items-center rounded-lg text-xs font-semibold text-ink ${colours[mark]}`}>{mark}</span> {meaning}
+          </li>
+        ))}
+      </ul>
+
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {[...months].map(([label, days]) => (
+          <section key={label} className="card">
+            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
+              <h2>{label}</h2>
+              <p className="text-sm text-muted">{days.filter((d) => d.mark === "P").length} days present</p>
+            </div>
+            <div className="grid grid-cols-7 gap-1.5 text-center">
+              {days.map((d) => (
+                <div key={d.day} className={`rounded-xl py-1.5 ${colours[d.mark]}`}>
+                  <div className="text-xs">{d.day}</div>
+                  <strong className="text-sm font-semibold">{d.mark || "–"}</strong>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </>
   );
 }

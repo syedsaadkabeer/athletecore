@@ -6,9 +6,9 @@ export default function LogoutButton() {
     window.location.assign(all ? "/login" : "/role");
   }
   return (
-    <span className="space-x-4">
-      <button onClick={() => logout(false)} className="underline">Switch user</button>
-      <button onClick={() => logout(true)} className="underline">Sign out of gym</button>
-    </span>
+    <div className="grid gap-2">
+      <button onClick={() => logout(false)}>Switch user</button>
+      <button onClick={() => logout(true)}>Sign out of gym</button>
+    </div>
   );
 }

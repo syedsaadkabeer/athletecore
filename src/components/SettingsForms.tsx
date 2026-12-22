@@ -23,7 +23,7 @@ function useSave(url: string) {
 }
 
 const Note = ({ msg }: { msg: Msg }) =>
-  msg && <p className={msg.ok ? "text-green-700" : "text-red-700"}>{msg.text}</p>;
+  msg && <p role="status" className={msg.ok ? "text-green-700" : "text-red-700"}>{msg.text}</p>;
 
 function PasswordLink() {
   const [msg, setMsg] = useState<Msg>(null);
@@ -41,16 +41,18 @@ function PasswordLink() {
   }
 
   return (
-    <div className="bg-white space-y-3 p-6">
-      <h2 className="font-bold">Change password</h2>
-      <p className="text-sm text-[#77798f]">
-        For your security, passwords are changed through a link we email to your account address.
-      </p>
-      <Note msg={msg} />
+    <section className="card flex flex-wrap items-center justify-between gap-x-8 gap-y-5 lg:col-span-2">
+      <div className="max-w-xl">
+        <h2>Change password</h2>
+        <p className="mt-2 text-sm text-muted">
+          For your security, passwords are changed through a link we email to your account address.
+        </p>
+      </div>
       <button className="btn" onClick={send} disabled={busy}>
         {busy ? "Sending…" : "Email me a reset link"}
       </button>
-    </div>
+      {msg && <div className="w-full"><Note msg={msg} /></div>}
+    </section>
   );
 }
 
@@ -59,25 +61,25 @@ export default function SettingsForms({ name, email, fee }: { name: string; emai
   const feeForm = useSave("/api/settings/fee");
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <form onSubmit={(e) => rename.save(e, "Business name updated")} className="bg-white space-y-3 p-6">
-        <h2 className="font-bold">Business</h2>
-        <label className="block">Business name
+    <div className="grid gap-4 lg:grid-cols-2">
+      <form onSubmit={(e) => rename.save(e, "Business name updated")} className="card flex flex-col items-start gap-4">
+        <h2>Business</h2>
+        <label className="w-full">Business name
           <input className="field" name="name" defaultValue={name} required />
         </label>
-        <p className="text-sm text-[#77798f]">Account email: {email}</p>
+        <p className="text-sm text-muted">Account email: {email}</p>
         <Note msg={rename.msg} />
-        <button className="btn">Save name</button>
+        <button className="btn mt-auto">Save name</button>
       </form>
 
-      <form onSubmit={(e) => feeForm.save(e, "Monthly fee updated")} className="bg-white space-y-3 p-6">
-        <h2 className="font-bold">Monthly fee</h2>
-        <label className="block">Fee for every member (Rs)
+      <form onSubmit={(e) => feeForm.save(e, "Monthly fee updated")} className="card flex flex-col items-start gap-4">
+        <h2>Monthly fee</h2>
+        <label className="w-full">Fee for every member (Rs)
           <input className="field" name="fee" type="number" min="1" step="0.01" defaultValue={Number(fee) || ""} required />
         </label>
-        <p className="text-sm text-[#77798f]">Used when no services are added. Payments already recorded keep their amount.</p>
+        <p className="text-sm text-muted">Used when no services are added. Payments already recorded keep their amount.</p>
         <Note msg={feeForm.msg} />
-        <button className="btn">Save fee</button>
+        <button className="btn mt-auto">Save fee</button>
       </form>
 
       <PasswordLink />

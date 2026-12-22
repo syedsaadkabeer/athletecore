@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { rs } from "@/lib/format";
 
 type Service = { id: number; name: string; price: string };
 
@@ -35,37 +36,39 @@ export default function ServicesManager({ services }: { services: Service[] }) {
   }
 
   return (
-    <div className="bg-white mt-6 p-6">
-      <h2 className="font-bold">Services</h2>
-      <p className="mb-4 text-sm text-[#77798f]">
+    <section className="card mt-4">
+      <h2>Services</h2>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-muted">
         Add the services your gym offers. A member’s monthly total is the sum of the services they choose.
         Price changes apply to future payments only.
       </p>
 
-      <form key={editing?.id ?? "new"} onSubmit={save} className="mb-4 grid gap-3 sm:grid-cols-3">
-        <input className="field" name="name" placeholder="Service name" defaultValue={editing?.name} required />
-        <input className="field" name="price" type="number" min="0.01" step="0.01" placeholder="Price (Rs)" defaultValue={editing?.price} required />
-        <div className="flex gap-3">
+      <form key={editing?.id ?? "new"} onSubmit={save} className="mb-6 grid items-end gap-x-5 gap-y-4 sm:grid-cols-[1fr_1fr_auto]">
+        <label>Service name <input className="field" name="name" defaultValue={editing?.name} required /></label>
+        <label>Price (Rs) <input className="field" name="price" type="number" min="0.01" step="0.01" defaultValue={editing?.price} required /></label>
+        <div className="flex flex-wrap gap-3">
           <button className="btn">{editing ? "Save" : "Add service"}</button>
-          {editing && <button type="button" className="underline" onClick={() => setEditing(null)}>Cancel</button>}
+          {editing && <button type="button" className="btn btn-line" onClick={() => setEditing(null)}>Cancel</button>}
         </div>
       </form>
-      {error && <p className="mb-3 text-red-700">{error}</p>}
+      {error && <p role="alert" className="mb-4 text-red-700">{error}</p>}
 
-      <ul>
+      <ul className="rows border-t border-line pt-4">
         {services.map((s) => (
-          <li key={s.id} className="flex gap-4 border-b border-[#e9eaf2] py-3">
-            <strong className="mr-auto">{s.name}</strong>
-            <span>Rs {s.price}</span>
-            <button className="underline" onClick={() => setEditing(s)}>Edit</button>
-            <button className="text-red-700 underline"
-              onClick={() => confirm(`Delete ${s.name}? Members lose it from their plan. Past payments keep their record.`) && send(`/api/services/${s.id}`, "DELETE")}>
-              Delete
-            </button>
+          <li key={s.id} className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <strong className="font-semibold wrap-anywhere max-sm:w-full sm:mr-auto">{s.name}</strong>
+            <span className="font-semibold max-sm:mr-auto">{rs(s.price)}</span>
+            <div className="flex gap-2">
+              <button className="btn btn-line btn-sm" onClick={() => setEditing(s)}>Edit</button>
+              <button className="btn btn-danger btn-sm"
+                onClick={() => confirm(`Delete ${s.name}? Members lose it from their plan. Past payments keep their record.`) && send(`/api/services/${s.id}`, "DELETE")}>
+                Delete
+              </button>
+            </div>
           </li>
         ))}
       </ul>
-      {!services.length && <p className="text-[#77798f]">No services yet. Until you add one, every member pays the monthly fee above.</p>}
-    </div>
+      {!services.length && <p className="text-muted">No services yet. Until you add one, every member pays the monthly fee above.</p>}
+    </section>
   );
 }

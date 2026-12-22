@@ -1,4 +1,5 @@
 import MemberForm from "@/components/MemberForm";
+import { PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -10,8 +11,8 @@ export default async function NewMemberPage() {
   );
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Add member</h1>
-      <MemberForm services={rows} selected={[]} />
+      <PageHeader title="Add member" back={{ href: "/dashboard/members", label: "Members" }} />
+      <section className="card"><MemberForm services={rows} selected={[]} /></section>
     </>
   );
 }

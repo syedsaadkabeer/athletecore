@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import PaymentMonths from "@/components/PaymentMonths";
+import { PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -40,9 +40,8 @@ export default async function PaymentsPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <Link href={`/dashboard/members/${id}`} className="underline">Back to member</Link>
-      <h1 className="my-4 text-2xl font-bold">Payments: {member.rows[0].full_name}</h1>
-      {noPrice && <p className="mb-4 text-red-700">The monthly fee isn’t set yet. The admin can set it in Settings.</p>}
+      <PageHeader title="Payments" note={member.rows[0].full_name} back={{ href: `/dashboard/members/${id}`, label: "Back to member" }} />
+      {noPrice && <p className="mb-4 rounded-2xl bg-[#ffe9e2] px-5 py-4 text-red-700">The monthly fee isn’t set yet. The admin can set it in Settings.</p>}
       <PaymentMonths
         memberId={id}
         fee={member.rows[0].monthly_fee}
