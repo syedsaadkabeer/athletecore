@@ -51,29 +51,34 @@
   background: linear-gradient(90deg, rgb(10 40 75 / .52) 0%, rgb(10 40 75 / .36) 40%, rgb(10 40 75 / 0) 66%);
 }
 
-/* Header: sits over the hero, then stays at the top as a white bar once the page scrolls */
+/* Header: stays at the top. On scroll its items glide towards the center and get a dark glass backing, with no bar behind them */
 .header {
+  --glide: .55s cubic-bezier(.22, 1, .36, 1);
   position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px;
-  padding: 28px 48px; color: #fff;
-  transition: padding .3s ease, color .3s ease, background-color .3s ease, box-shadow .3s ease;
+  padding: 28px 48px; color: #fff; pointer-events: none;
+  transition: padding var(--glide);
 }
-.header[data-scrolled="true"] { padding-block: 12px; background-color: rgb(255 255 255 / .94); color: var(--ink); box-shadow: 0 1px 0 rgb(14 20 36 / .08), 0 12px 32px rgb(14 20 36 / .08); }
-.logo { display: inline-flex; align-items: center; height: 60px; padding: 0 24px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgb(9 40 80 / .12); transition: padding .3s ease, box-shadow .3s ease; }
-.header[data-scrolled="true"] .logo { padding-left: 0; box-shadow: none; }
+.header > * { pointer-events: auto; }
+.header[data-scrolled="true"] { padding: 14px max(48px, min(50% - 555px, 12vw)); }
+.logo { display: inline-flex; align-items: center; height: 60px; padding: 0 24px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgb(9 40 80 / .12); }
 .logo img { width: auto; height: 30px; }
-.nav { display: flex; align-items: center; gap: 2px; padding: 5px 12px 5px 5px; border: 1.5px solid rgb(255 255 255 / .8); border-radius: 999px; background: rgb(9 40 80 / .2); backdrop-filter: blur(14px); transition: background-color .3s ease, border-color .3s ease; }
-.header[data-scrolled="true"] .nav { border-color: transparent; background-color: var(--tint); }
+.nav { display: flex; align-items: center; gap: 2px; padding: 5px 12px 5px 5px; border: 1.5px solid rgb(255 255 255 / .8); border-radius: 999px; background-color: rgb(9 40 80 / .2); backdrop-filter: blur(14px); transition: background-color var(--glide), border-color var(--glide), box-shadow var(--glide); }
 .nav a { padding: 12px 18px; font-size: 17px; font-weight: 500; }
-.nav a, .signIn { transition: color .2s ease; }
+.nav a { transition: color .2s ease; }
 .nav a:hover, .signIn:hover { color: var(--lime); }
-.header[data-scrolled="true"] :is(.nav a, .signIn):hover { color: var(--sky); }
+.header[data-scrolled="true"] .nav { border-color: rgb(255 255 255 / .16); background-color: rgb(14 20 36 / .86); box-shadow: 0 8px 24px rgb(9 40 80 / .16); }
 .navIcon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--lime); color: var(--ink); }
 .navIcon svg { transform: rotate(45deg); }
-.headerActions { display: flex; align-items: center; gap: 22px; }
-.signIn { font-size: 17px; font-weight: 600; }
+.headerActions { display: flex; align-items: center; gap: 22px; transition: gap var(--glide); }
+.header[data-scrolled="true"] .headerActions { gap: 10px; }
+.headerCta { transition: background .15s, box-shadow var(--glide); }
+.header[data-scrolled="true"] .headerCta { box-shadow: 0 8px 24px rgb(9 40 80 / .22); }
+.signIn { display: inline-flex; align-items: center; height: 60px; border-radius: 999px; font-size: 17px; font-weight: 600; white-space: nowrap; transition: color .2s ease, padding var(--glide), background-color var(--glide); }
+.header[data-scrolled="true"] .signIn { padding: 0 20px; background-color: rgb(14 20 36 / .86); }
 
 .menu { display: none; position: relative; }
-.menu button { display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid currentColor; border-radius: 50%; }
+.menu button { display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid rgb(255 255 255 / .8); border-radius: 50%; transition: background-color var(--glide), border-color var(--glide); }
+.header[data-scrolled="true"] .menu button { border-color: rgb(255 255 255 / .16); background-color: rgb(14 20 36 / .86); }
 .menu nav {
   position: absolute; right: 0; top: 62px; display: flex; flex-direction: column; min-width: 230px; padding: 12px;
   border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 20px 50px rgb(14 20 36 / .25);
@@ -259,6 +264,7 @@
   .wrap { padding: 72px 20px; }
   .page section[id] { scroll-margin-top: 24px; }
   .header { padding: 20px; }
+  .header[data-scrolled="true"] { padding: 12px 34px; }
   .hero { padding: 120px 20px 40px; }
   .logo { height: 52px; padding: 0 18px; }
   .logo img { height: 24px; }
