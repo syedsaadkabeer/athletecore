@@ -1,17 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight, CalendarCheck, ChartNoAxesColumn, Check, Dumbbell, FileText, Lock, Mail, Menu, Plus, Search, ShieldCheck, Users, Wallet,
+  ArrowRight, CalendarCheck, ChartNoAxesColumn, Check, FileText, Lock, Mail, Search, ShieldCheck, Users, Wallet,
 } from "lucide-react";
 import { poppins } from "@/app/fonts";
+import FaqItem from "@/components/FaqItem";
+import LandingHeader from "@/components/LandingHeader";
 import s from "./Landing.module.css";
-
-const NAV = [
-  { href: "#features", label: "Features" },
-  { href: "#roles", label: "Roles" },
-  { href: "#how", label: "How it works" },
-  { href: "#pricing", label: "Pricing" },
-];
 
 const STATS = [
   { value: "10", label: "tools in one app" },
@@ -73,28 +68,6 @@ function Hero() {
       <div className={s.heroPhoto}>
         <Image src="/landing/athlete.jpg" alt="Athlete doing a pull-up in a gym, seen from behind" fill preload sizes="(max-width: 1000px) 100vw, 64vw" />
       </div>
-
-      <header className={s.header}>
-        <Link href="/" className={s.logo}>
-          <Image src="/logo-light.png" alt="AthleteCore" width={795} height={160} loading="eager" />
-        </Link>
-        <nav className={s.nav} aria-label="Main">
-          <span className={s.navIcon} aria-hidden="true"><Dumbbell size={22} /></span>
-          {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
-        </nav>
-        <div className={s.headerActions}>
-          <Link href="/login" className={s.signIn}>Sign in</Link>
-          <Link href="/signup" className={`${s.pill} ${s.headerCta}`}>Register your gym</Link>
-          <details className={s.menu}>
-            <summary aria-label="Menu"><Menu size={22} aria-hidden="true" /></summary>
-            <nav aria-label="Mobile">
-              {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
-              <Link href="/login">Sign in</Link>
-              <Link href="/signup">Register your gym</Link>
-            </nav>
-          </details>
-        </div>
-      </header>
 
       <div className={s.heroText}>
         <p className={s.marker}><span>01</span><i aria-hidden="true" /><span>Gym management platform</span></p>
@@ -319,12 +292,7 @@ function Pricing() {
           <Eyebrow>FAQ</Eyebrow>
           <h2>Questions, answered</h2>
           <div>
-            {FAQ.map(({ q, a }, i) => (
-              <details key={q} open={i === 0}>
-                <summary>{q}<span aria-hidden="true"><Plus size={18} strokeWidth={2.4} /></span></summary>
-                <p>{a}</p>
-              </details>
-            ))}
+            {FAQ.map(({ q, a }, i) => <FaqItem key={q} question={q} answer={a} startOpen={i === 0} />)}
           </div>
         </div>
       </div>
@@ -370,7 +338,8 @@ function Footer() {
 
 export default function Landing() {
   return (
-    <div className={`${poppins.className} ${s.page}`}>
+    <div className={`${poppins.className} ${s.page}`} data-smooth-scroll>
+      <LandingHeader />
       <main>
         <Hero />
         <About />

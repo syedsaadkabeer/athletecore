@@ -12,7 +12,7 @@
 .page h1, .page h2, .page h3 { font-weight: 600; letter-spacing: -.045em; line-height: 1.04; text-wrap: balance; }
 .page h2 { font-size: clamp(38px, 5.2vw, 76px); }
 .page h3 { font-size: 28px; letter-spacing: -.03em; line-height: 1.1; }
-.page a:focus-visible, .page summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; border-radius: 999px; }
+.page a:focus-visible, .page button:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; border-radius: 999px; }
 
 .wrap { max-width: 1440px; margin: 0 auto; padding: 120px 48px; }
 .tint { background: var(--tint); }
@@ -39,7 +39,7 @@
 /* Hero */
 .hero {
   position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 900px;
-  padding: 28px 48px 56px; color: #fff; overflow: hidden;
+  padding: 164px 48px 56px; color: #fff; overflow: hidden;
 }
 .heroPhoto { position: absolute; inset: 0; z-index: -1; isolation: isolate; background: linear-gradient(180deg, #2a7fca 0%, #4ea5e2 50%, #6db8ea 100%); }
 .heroPhoto img {
@@ -51,25 +51,40 @@
   background: linear-gradient(90deg, rgb(10 40 75 / .52) 0%, rgb(10 40 75 / .36) 40%, rgb(10 40 75 / 0) 66%);
 }
 
-.header { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; }
-.logo { display: inline-flex; align-items: center; height: 60px; padding: 0 24px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgb(9 40 80 / .12); }
+/* Header: sits over the hero, then stays at the top as a white bar once the page scrolls */
+.header {
+  position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px 24px;
+  padding: 28px 48px; color: #fff;
+  transition: padding .3s ease, color .3s ease, background-color .3s ease, box-shadow .3s ease;
+}
+.header[data-scrolled="true"] { padding-block: 12px; background-color: rgb(255 255 255 / .94); color: var(--ink); box-shadow: 0 1px 0 rgb(14 20 36 / .08), 0 12px 32px rgb(14 20 36 / .08); }
+.logo { display: inline-flex; align-items: center; height: 60px; padding: 0 24px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px rgb(9 40 80 / .12); transition: padding .3s ease, box-shadow .3s ease; }
+.header[data-scrolled="true"] .logo { padding-left: 0; box-shadow: none; }
 .logo img { width: auto; height: 30px; }
-.nav { display: flex; align-items: center; gap: 2px; padding: 5px 12px 5px 5px; border: 1.5px solid rgb(255 255 255 / .8); border-radius: 999px; background: rgb(9 40 80 / .2); backdrop-filter: blur(14px); }
+.nav { display: flex; align-items: center; gap: 2px; padding: 5px 12px 5px 5px; border: 1.5px solid rgb(255 255 255 / .8); border-radius: 999px; background: rgb(9 40 80 / .2); backdrop-filter: blur(14px); transition: background-color .3s ease, border-color .3s ease; }
+.header[data-scrolled="true"] .nav { border-color: transparent; background-color: var(--tint); }
 .nav a { padding: 12px 18px; font-size: 17px; font-weight: 500; }
+.nav a, .signIn { transition: color .2s ease; }
 .nav a:hover, .signIn:hover { color: var(--lime); }
+.header[data-scrolled="true"] :is(.nav a, .signIn):hover { color: var(--sky); }
 .navIcon { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--lime); color: var(--ink); }
 .navIcon svg { transform: rotate(45deg); }
 .headerActions { display: flex; align-items: center; gap: 22px; }
 .signIn { font-size: 17px; font-weight: 600; }
 
 .menu { display: none; position: relative; }
-.menu summary { display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid rgb(255 255 255 / .8); border-radius: 50%; background: rgb(9 40 80 / .3); cursor: pointer; list-style: none; }
-.menu summary::-webkit-details-marker { display: none; }
-.menu nav { position: absolute; right: 0; top: 62px; display: flex; flex-direction: column; min-width: 230px; padding: 12px; border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 20px 50px rgb(14 20 36 / .25); }
+.menu button { display: grid; place-items: center; width: 52px; height: 52px; border: 1.5px solid currentColor; border-radius: 50%; }
+.menu nav {
+  position: absolute; right: 0; top: 62px; display: flex; flex-direction: column; min-width: 230px; padding: 12px;
+  border-radius: 24px; background: #fff; color: var(--ink); box-shadow: 0 20px 50px rgb(14 20 36 / .25);
+  opacity: 0; visibility: hidden; transform: translateY(-10px);
+  transition: opacity .22s ease, transform .22s ease, visibility .22s;
+}
+.menu[data-open="true"] nav { opacity: 1; visibility: visible; transform: none; }
 .menu nav a { padding: 12px 16px; border-radius: 14px; font-size: 16px; font-weight: 500; }
 .menu nav a:hover { background: var(--tint); }
 
-.heroText { max-width: 640px; margin-top: 76px; }
+.heroText { max-width: 640px; }
 .marker { display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 500; }
 .marker i { width: 96px; height: 2px; background: currentColor; }
 .chip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 26px; padding: 8px 22px 8px 8px; border: 1px solid rgb(255 255 255 / .25); border-radius: 999px; background: rgb(9 40 80 / .3); backdrop-filter: blur(14px); font-size: 15px; font-weight: 500; }
@@ -194,13 +209,18 @@
 .plan li span { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--lime); color: var(--ink); }
 .plan .pill { width: 100%; }
 .faq h2 { font-size: clamp(38px, 4.4vw, 64px); }
+.faq { scroll-margin-top: 112px; }
 .faq > div { margin-top: 36px; border-top: 1px solid var(--line); }
-.faq details { padding: 22px 0; border-bottom: 1px solid var(--line); }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 19px; font-weight: 600; cursor: pointer; list-style: none; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); transition: transform .2s; }
-.faq details[open] summary span { transform: rotate(45deg); }
-.faq details p { margin: 12px 56px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.faqItem { border-bottom: 1px solid var(--line); }
+.faqItem h3 { font-size: 19px; letter-spacing: 0; line-height: 1.4; }
+.faqItem button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 22px 0; font-weight: 600; text-align: left; }
+.faqItem button span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tint); transition: transform .35s ease, background-color .35s ease; }
+.faqItem[data-open="true"] button span { transform: rotate(45deg); background-color: var(--lime); }
+/* The row grows from 0 to the answer's own height, so opening and closing are both smooth */
+.faqAnswer { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .35s ease, opacity .35s ease, visibility .35s; }
+.faqItem[data-open="true"] .faqAnswer { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.faqAnswer p { min-height: 0; margin-right: 56px; overflow: hidden; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.faqAnswer p::after { content: ""; display: block; height: 22px; }
 
 /* Closing banner and footer */
 .final { padding-top: 0; }
@@ -237,11 +257,12 @@
 
 @media (max-width: 700px) {
   .wrap { padding: 72px 20px; }
-  .hero { padding: 20px 20px 40px; }
+  .page section[id] { scroll-margin-top: 24px; }
+  .header { padding: 20px; }
+  .hero { padding: 120px 20px 40px; }
   .logo { height: 52px; padding: 0 18px; }
   .logo img { height: 24px; }
   .signIn, .headerCta { display: none; }
-  .heroText { margin-top: 48px; }
   .marker { font-size: 16px; }
   .marker i { width: 48px; }
   .chip { padding-right: 18px; border-radius: 28px; font-size: 14px; }
@@ -259,7 +280,7 @@
   .final { padding-top: 0; }
   .final > div { padding: 72px 20px; }
   .final .pill { width: 100%; }
-  .faq details p { margin-right: 0; }
+  .faqAnswer p { margin-right: 0; }
   .footer > div { flex-direction: column; align-items: flex-start; padding: 32px 20px; }
 }
 
