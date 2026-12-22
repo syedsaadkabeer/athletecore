@@ -3,6 +3,7 @@
 A multi-gym web app where each gym owner registers, adds staff and manages their own members, fees, services and attendance. Every gym's data is kept separate.
 
 ## Features
+- Public landing page at `/` (signed-in gyms go straight to the dashboard)
 - Gym registration with email verification, and password reset by emailed link
 - Two-step login: gym account first, then admin or manager
 - Animated login page that shows what the app does

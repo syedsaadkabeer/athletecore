@@ -25,10 +25,13 @@ export default function AuthForm({ url, fields, button, extra }: {
   return (
     <form onSubmit={submit} className="space-y-4">
       {fields.map((f) => (
-        <input key={f.name} className="field" name={f.name} type={f.type} placeholder={f.label} aria-label={f.label} required />
+        <label key={f.name}>
+          {f.label}
+          <input className="field" name={f.name} type={f.type} required />
+        </label>
       ))}
-      {error && <p className="text-red-700">{error}</p>}
-      <button className="btn w-full">{button}</button>
+      {error && <p role="alert" className="text-red-700">{error}</p>}
+      <button className="btn mt-2 w-full">{button}</button>
     </form>
   );
 }

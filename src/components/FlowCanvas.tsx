@@ -30,6 +30,7 @@ export default function FlowCanvas() {
     if (!wrap || !el || !ctx) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const font = getComputedStyle(wrap).fontFamily;
     const mouse = { x: -999, y: -999 };
     const drift = Array.from({ length: 34 }, () => ({
       x: Math.random(), y: Math.random(),
@@ -51,7 +52,7 @@ export default function FlowCanvas() {
 
     const ribbonY = (x: number, row: number) => {
       const mid = (ROWS - 1) / 2;
-      const cy = h * (h < 520 ? 0.4 : 0.5);
+      const cy = h * (h < 520 ? 0.36 : 0.5);
       const spread = 5 + 9 * (0.5 + 0.5 * Math.sin(x * 0.0045 + t * 0.35));
       return cy + Math.sin(x * 0.0065 + t * 0.5) * h * 0.12 + (row - mid) * spread + Math.sin(x * 0.014 - t * 0.7 + row * 0.2) * 6;
     };
@@ -87,14 +88,14 @@ export default function FlowCanvas() {
           const B = drift[b];
           const dist = Math.hypot((A.x - B.x) * w, (A.y - B.y) * h);
           if (dist < 140) {
-            ctx.strokeStyle = `rgba(139,108,240,${0.22 * (1 - dist / 140)})`;
+            ctx.strokeStyle = `rgba(255,255,255,${0.2 * (1 - dist / 140)})`;
             ctx.beginPath();
             ctx.moveTo(A.x * w, A.y * h);
             ctx.lineTo(B.x * w, B.y * h);
             ctx.stroke();
           }
         }
-        ctx.fillStyle = "rgba(167,139,250,0.55)";
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
         circle(A.x * w, A.y * h, 1.8);
         ctx.fill();
       }
@@ -102,7 +103,7 @@ export default function FlowCanvas() {
       // Flowing ribbon of dotted lines
       for (let r = 0; r < ROWS; r++) {
         const edge = Math.abs(r - (ROWS - 1) / 2) / ((ROWS - 1) / 2);
-        ctx.strokeStyle = `rgba(118,84,232,${0.5 - edge * 0.3})`;
+        ctx.strokeStyle = `rgba(216,237,251,${0.38 - edge * 0.24})`;
         ctx.beginPath();
         for (let c = 0; c < COLS; c++) {
           const x = (c / (COLS - 1)) * w;
@@ -111,7 +112,7 @@ export default function FlowCanvas() {
           else ctx.moveTo(x, y);
         }
         ctx.stroke();
-        ctx.fillStyle = `rgba(196,181,253,${0.9 - edge * 0.5})`;
+        ctx.fillStyle = `rgba(255,255,255,${0.85 - edge * 0.5})`;
         for (let c = 0; c < COLS; c += 2) {
           const x = (c / (COLS - 1)) * w;
           circle(x, ribbonY(x, r), 1.3);
@@ -134,7 +135,7 @@ export default function FlowCanvas() {
       }
 
       // Feature dots
-      ctx.font = "700 11px Manrope, system-ui, sans-serif";
+      ctx.font = `600 11px ${font}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (let i = 0; i < FEATURES.length; i++) {
@@ -143,18 +144,18 @@ export default function FlowCanvas() {
         const pulse = 0.5 + 0.5 * Math.sin(now / 600 + i);
         const reach = on ? 34 : 24;
         const glow = ctx.createRadialGradient(x, y, 0, x, y, reach);
-        glow.addColorStop(0, `rgba(139,108,240,${on ? 0.85 : 0.5})`);
-        glow.addColorStop(1, "rgba(139,108,240,0)");
+        glow.addColorStop(0, `rgba(215,240,74,${on ? 0.7 : 0.4})`);
+        glow.addColorStop(1, "rgba(215,240,74,0)");
         ctx.fillStyle = glow;
         circle(x, y, reach);
         ctx.fill();
-        ctx.strokeStyle = `rgba(196,181,253,${0.25 + pulse * 0.25})`;
+        ctx.strokeStyle = `rgba(215,240,74,${0.35 + pulse * 0.3})`;
         circle(x, y, 12 + pulse * 5);
         ctx.stroke();
-        ctx.fillStyle = on ? "#ffffff" : "#7654e8";
+        ctx.fillStyle = on ? "#ffffff" : "#d7f04a";
         circle(x, y, on ? 11 : 9);
         ctx.fill();
-        ctx.fillStyle = on ? "#0a0b25" : "#ffffff";
+        ctx.fillStyle = "#0e1424";
         ctx.fillText(String(i + 1), x, y + 0.5);
       }
 

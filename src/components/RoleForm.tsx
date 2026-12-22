@@ -7,10 +7,10 @@ export default function RoleForm() {
 
   return (
     <>
-      <div className="mb-4 flex gap-4">
+      <div className="role-tabs">
         {(["admin", "manager"] as const).map((r) => (
-          <button key={r} onClick={() => setRole(r)} className={role === r ? "btn" : "underline"}>
-            Login as {r}
+          <button key={r} type="button" onClick={() => setRole(r)} aria-pressed={role === r}>
+            {r === "admin" ? "Admin" : "Manager"}
           </button>
         ))}
       </div>
